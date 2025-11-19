@@ -1,0 +1,129 @@
+/* --- PALETA DE COLORES (Ajustada a tus tonos oscuros) --- */
+:root {
+    --ft-color-sidebar-bg: #17303c; /* Fondo Sidebar (oscuro) */
+    --ft-color-accent: #427A83; /* Color turquesa de acento */
+    --ft-color-text-light: #ecf0f1;
+    --ft-color-hover-bg: #3f516a; /* Color de fondo de inputs/hover */
+    --ft-color-inactive-text: #bdc3c7;
+    --ft-color-logout: #ff6b6b; /* Rojo para logout */
+}
+
+/*==========================================================*/
+/* ESTRUCTURA GLOBAL DE LAYOUT (ELIMINA CONFLICTOS) */
+/*==========================================================*/
+
+/* 🔑 1. Contenedor Raíz (Controla el Layout Flex) */
+.ft-layout-wrapper {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: #2e3b4a; /* Fondo principal (heredado del body) */
+}
+
+/* 🔑 2. Área de Contenido Principal (Lo que queda a la derecha) */
+.ft-layout-content {
+    flex-grow: 1; /* Ocupa todo el espacio restante */
+    display: flex;
+    flex-direction: column; /* Apila Top Bar y Main Yield */
+    background-color: #2e3b4a;
+    overflow-y: auto; 
+    height: 100vh;
+}
+
+.ft-content-top-bar {
+    background-color: #FFFFFF;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    padding: 15px 30px;
+    display: flex;
+    align-items: center;
+    
+    /* 🔑 CAMBIO CLAVE: Fija la Top Bar en la parte superior del contenido */
+    position: sticky;
+    top: 0;
+    z-index: 10; 
+}
+
+
+
+
+/*==========================================================*/
+/* SIDEBAR (NAVIGACIÓN) */
+/*==========================================================*/
+
+/* --- SIDEBAR Contenedor --- */
+.ft-nav-sidebar {
+    width: 250px; 
+    background-color: var(--ft-color-sidebar-bg); 
+    color: var(--ft-color-text-light);
+    display: flex;
+    flex-direction: column;
+    padding: 20px 0;
+    box-shadow: 4px 0 10px rgba(0, 0, 0, 0.4);
+    flex-shrink: 0;
+    height: 100vh;
+}
+
+.ft-nav-header {
+    padding: 0 20px 20px;
+    margin-bottom: 20px;
+    text-align: center;
+}
+
+.ft-nav-logo {
+    font-family: 'Exo 2', sans-serif;
+    color: var(--ft-color-accent); 
+    font-weight: 700;
+    font-size: 1.6rem;
+}
+
+/* --- MENÚ --- */
+.ft-nav-menu {
+    list-style: none;
+    padding: 0 15px;
+    flex-grow: 1;
+}
+
+.ft-nav-menu-item a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 15px;
+    margin-bottom: 8px;
+    color: var(--ft-color-inactive-text);
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background-color 0.2s, color 0.2s;
+    font-weight: 500;
+}
+
+.ft-nav-menu-item a:hover {
+    background-color: var(--ft-color-hover-bg);
+    color: var(--ft-color-text-light);
+}
+
+.ft-nav-menu-item.active a {
+    background-color: var(--ft-color-accent);
+    color: #ffffff;
+    font-weight: 600;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+}
+
+/* --- FOOTER Y LOGOUT --- */
+.ft-nav-footer {
+    padding: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.ft-logout-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: var(--ft-color-logout); 
+    text-decoration: none;
+    font-weight: 500;
+    padding: 10px 15px;
+    border-radius: 8px;
+    transition: background-color 0.2s;
+}
+.ft-logout-link:hover {
+    background-color: rgba(255, 107, 107, 0.1);
+}

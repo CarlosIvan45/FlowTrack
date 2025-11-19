@@ -1,0 +1,211 @@
+#modal-eliminar-usuario .modal-footer form {
+    display: flex;
+    
+    /* 🔑 Esto aplica el espacio entre los botones */
+    justify-content: space-between; 
+    
+    /* Asegura que el formulario ocupe todo el ancho del footer */
+    width: 100%; 
+}
+
+/*==========================================================*/
+/* VISTA LISTADO DE TABLAS (CRUD) - USUARIOS Y QR */
+/*==========================================================*/
+
+/* --- Wrapper de la Tabla (Blanco) --- */
+.dshb-table-wrapper {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* --- Estilos de DataTables (Aplicados a AMBAS tablas) --- */
+#dshb-users-table,
+#dshb-qr-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-bottom: none !important; /* 🔑 Elimina la línea negra */
+}
+
+/* Encabezados de la tabla (th) */
+#dshb-users-table thead th,
+#dshb-qr-table thead th {
+    color: var(--ft-color-text-gray);
+    font-weight: 500;
+    font-size: 1.05em;
+    text-transform: none;
+    padding: 15px 10px;
+    border-bottom: 2px solid var(--ft-color-border);
+    text-align: center;
+    vertical-align: middle;
+}
+
+
+/* Celdas (td) */
+#dshb-users-table tbody td,
+#dshb-qr-table tbody td {
+    padding: 15px 10px;
+    color: var(--ft-color-text-dark);
+    vertical-align: middle;
+    text-align: center;
+}
+
+/* --- Botones de Acciones (Reutilizados en ambas tablas) --- */
+.dshb-action-btn {
+    border: none;
+    background-color: #F0F2F5;
+    color: var(--ft-color-text-gray);
+    margin-right: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    width: 36px; 
+    height: 36px;
+    border-radius: 40px; 
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0; 
+}
+.dshb-action-btn .material-symbols-outlined {
+    font-size: 18px;
+}
+.dshb-action-btn.btn-edit:hover {
+    background-color: #DDEEFF;
+    color: #0066f5;
+}
+.dshb-action-btn.btn-delete:hover {
+    background-color: #F8D7DA;
+    color: #dc3545;
+}
+
+.qr-code-container {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto; 
+    cursor: pointer; /* 🔑 Indica que se puede hacer clic */
+    transition: transform 0.2s;
+}
+.qr-code-container:hover {
+    transform: scale(1.1); /* Efecto hover ligero */
+}
+
+/* Estilo del botón de imprimir */
+.dshb-action-btn.btn-print {
+    color: #0d6efd; /* Azul Bootstrap */
+    background-color: #e7f0ff;
+}
+.dshb-action-btn.btn-print:hover {
+    background-color: #cce0ff;
+}
+
+/* Centrar título del modal de QR */
+#modal-qr-zoom .modal-title {
+    text-align: center;
+    width: 100%;
+    font-weight: 600;
+}
+
+
+/*==========================================================*/
+/* VISTA QR CODES - ESTILO SIMILAR A USUARIOS / REPORTES */
+/*==========================================================*/
+
+/* Wrapper de la tabla */
+.dshb-admin-wrapper .dshb-table-wrapper {
+    background-color: #FFFFFF;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+/* Tabla */
+#dshb-qr-table {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    border-bottom: none !important;
+    font-size: 0.9em;
+}
+
+/* Encabezado de tabla */
+#dshb-qr-table thead th {
+    color: var(--ft-color-text-gray);
+    font-weight: 500;
+    font-size: 1.05em;
+    text-transform: none;
+    padding: 15px 10px;
+    border-bottom: 2px solid var(--ft-color-border);
+    text-align: center;
+    vertical-align: middle;
+}
+
+/* Celdas */
+#dshb-qr-table tbody td {
+    padding: 15px 10px;
+    color: var(--ft-color-text-dark);
+    vertical-align: middle;
+}
+
+/* Fila hover */
+#dshb-qr-table tbody tr:hover {
+    background-color: #F5F7FA;
+}
+
+/* Botones de acción (editar, eliminar, imprimir) */
+#dshb-qr-table .dshb-action-btn {
+    border: none;
+    background-color: #F0F2F5;
+    color: var(--ft-color-text-gray);
+    margin-right: 5px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+    width: 36px;
+    height: 36px;
+    border-radius: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+}
+#dshb-qr-table .dshb-action-btn .material-symbols-outlined {
+    font-size: 18px;
+}
+#dshb-qr-table .dshb-action-btn.btn-edit:hover {
+    background-color: #DDEEFF;
+    color: #0066f5;
+}
+#dshb-qr-table .dshb-action-btn.btn-delete:hover {
+    background-color: #F8D7DA;
+    color: #dc3545;
+}
+#dshb-qr-table .dshb-action-btn.btn-print {
+    color: #0d6efd;
+    background-color: #e7f0ff;
+}
+#dshb-qr-table .dshb-action-btn.btn-print:hover {
+    background-color: #cce0ff;
+}
+
+/* QR en tabla */
+#dshb-qr-table .qr-code-container {
+    width: 64px;
+    height: 64px;
+    margin: 0 auto;
+    cursor: pointer;
+    transition: transform 0.2s;
+}
+#dshb-qr-table .qr-code-container:hover {
+    transform: scale(1.1);
+}
+
+
+#dshb-qr-table_wrapper .dataTables_bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* Centrar la paginación a la derecha */
+#dshb-qr-table_wrapper .dataTables_paginate {
+    margin: 0;
+}

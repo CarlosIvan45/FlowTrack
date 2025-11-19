@@ -1,0 +1,77 @@
+/*==========================================================*/ 
+/* ESTILOS DE REPORTES (Depurado y Consolidado) */ 
+/*==========================================================*/ 
+/* Contenedor del header de la vista (Título y Botones/Filtro) */ 
+.dshb-table-header { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    flex-wrap: wrap; 
+    gap: 12px; 
+} 
+
+/* Contenedor para botones de exportación (si los pones manual) */ 
+.dshb-export-btns { 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+} 
+
+.dshb-export-btns .btn { 
+    margin-left: 6px; 
+} 
+
+/* --- ESTILOS DATATABLES --- */ 
+/* Wrapper de los botones de DataTables (Excel, PDF) */ 
+
+.dataTables_wrapper .dt-buttons { 
+    display: flex !important; 
+    align-items: center !important; 
+    gap: 6px !important; 
+    float: none !important; /* Anula el float: left */ 
+} 
+
+/* Estilo ÚNICO para el botón de exportación (Fusionado) */ 
+
+.dshb-btn-export { 
+    background-color: var(--ft-color-accent, #427A83) !important; 
+    color: #fff !important; 
+    border: none !important; 
+    border-radius: 8px !important; 
+    font-size: 0.85em !important; /* El tamaño más pequeño que querías */ 
+    font-weight: 600 !important; 
+    padding: 8px 15px !important; /* El padding de tu Snippet 1 */ 
+    display: inline-flex !important; 
+    align-items: center !important; 
+    gap: 6px !important; /* El gap de tu Snippet 2 */ 
+    margin-right: 5px !important; 
+    transition: 0.2s; } 
+    
+    .dshb-btn-export:hover { 
+        background-color: #396972 !important; 
+    } /* Estilo ÚNICO para el ícono del botón (Fusionado) */ 
+    
+    .dshb-btn-export .material-symbols-outlined { 
+        font-size: 1.1em; 
+        margin-right: 3px; 
+    } /* Estilos de la cabecera de la tabla (th) */ 
+    
+    #dshb-reports-table thead th { 
+        font-weight: normal !important; 
+        vertical-align: middle;
+         text-align: center; 
+} /* Contenedor inferior (Info y Paginación) */ 
+
+#dshb-reports-table_wrapper .bottom { 
+    display: flex !important; 
+    justify-content: space-between !important; 
+    align-items: center; margin-top: 1rem; 
+    text-align: unset !important; /* Anula text-align: right */
+ } /* Paginación alineada a la derecha */ 
+ 
+ #dshb-reports-table_wrapper .dataTables_paginate {
+     margin: 0; 
+    } /* Info alineada a la izquierda */ 
+    
+    #dshb-reports-table_wrapper .dataTables_info { 
+        margin: 0; }
