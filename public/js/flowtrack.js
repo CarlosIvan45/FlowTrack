@@ -7729,8 +7729,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
   // Mostrar alertas de asistencia
   checkAndShowSessionAlerts();
-
-  // ⚠️ Se elimina la llamada a renderCharts()
 });
 })();
 
@@ -7750,34 +7748,16 @@ function _regeneratorDefine2(e, r, n, t) { var i = Object.defineProperty; try { 
 function asyncGeneratorStep(n, t, e, r, o, a, c) { try { var i = n[a](c), u = i.value; } catch (n) { return void e(n); } i.done ? t(u) : Promise.resolve(u).then(r, o); }
 function _asyncToGenerator(n) { return function () { var t = this, e = arguments; return new Promise(function (r, o) { var a = n.apply(t, e); function _next(n) { asyncGeneratorStep(a, r, o, _next, _throw, "next", n); } function _throw(n) { asyncGeneratorStep(a, r, o, _next, _throw, "throw", n); } _next(void 0); }); }; }
 $(document).ready(function () {
+  var usersTable = null;
+  var currentRow = null;
+
+  // ===============================================================
+  // 1. INICIALIZAR DATATABLE
+  // ===============================================================
   if ($('#dshb-users-table').length) {
     if (!$.fn.dataTable.isDataTable('#dshb-users-table')) {
-      var _usersTable = $('#dshb-users-table').DataTable({
+      usersTable = $('#dshb-users-table').DataTable({
         dom: '<"top"f>rt<"bottom"ip><"clear">',
-        buttons: [{
-          extend: 'excelHtml5',
-          text: '<span class="material-symbols-outlined">description</span> Excel',
-          className: 'btn dshb-btn-export'
-        }, {
-          extend: 'pdfHtml5',
-          text: '<span class="material-symbols-outlined">picture_as_pdf</span> PDF',
-          className: 'btn dshb-btn-export',
-          orientation: 'landscape',
-          pageSize: 'A4',
-          exportOptions: {
-            columns: ':visible'
-          },
-          customize: function customize(doc) {
-            doc.styles.tableHeader.alignment = 'left';
-            doc.defaultStyle.fontSize = 10;
-            doc.styles.tableHeader.fontSize = 11;
-            doc.content[1].table.widths = Array(doc.content[1].table.body[0].length + 1).join('*').split('');
-          }
-        }, {
-          extend: 'print',
-          text: '<span class="material-symbols-outlined">print</span> Imprimir',
-          className: 'btn dshb-btn-export'
-        }],
         language: {
           sProcessing: "Procesando...",
           sLengthMenu: "Mostrar _MENU_ registros",
@@ -7803,317 +7783,229 @@ $(document).ready(function () {
         info: true,
         pagingType: "simple_numbers",
         pageLength: 3,
-        order: [[0, "asc"]],
-        initComplete: function initComplete() {
-          // Si quieres botones arriba, los movemos a un contenedor
-          _usersTable.buttons().container().appendTo('.dshb-export-btns');
-
-          // Personaliza el buscador
-          var searchWrapper = $('#dshb-users-table_filter');
-          searchWrapper.find('input').attr('placeholder', 'Buscar en usuarios...').addClass('form-control form-control-sm');
-        }
+        order: [[0, "asc"]]
       });
+
+      // Ajustar placeholder del buscador
+      var searchWrapper = $('#dshb-users-table_filter');
+      searchWrapper.find('input').attr('placeholder', 'Buscar en usuarios...').addClass('form-control form-control-sm');
     }
   }
 
-  // =================================================================
-  // 🔑 LÓGICA DEL MODAL (OFFCANVAS) PARA CREAR USUARIO
-  // =================================================================
-
+  // ===============================================================
+  // 2. CREAR USUARIO (Modal)
+  // ===============================================================
   var formCrearUsuario = document.getElementById('form-crear-usuario');
   var modalCrearUsuario = document.getElementById('modal-crear-usuario');
   if (formCrearUsuario) {
-    // --- A. Validación y Envío ---
     formCrearUsuario.addEventListener('submit', /*#__PURE__*/function () {
       var _ref = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee(event) {
+        var formData, data, csrfToken, response, result, errorMessages, newUser, node, _t;
         return _regenerator().w(function (_context) {
-          while (1) switch (_context.n) {
+          while (1) switch (_context.p = _context.n) {
             case 0:
               event.preventDefault();
-              event.stopPropagation();
               if (formCrearUsuario.checkValidity()) {
                 _context.n = 1;
                 break;
               }
-              // Muestra alerta de campos faltantes (Validación de Bootstrap)
               Swal.fire({
-                title: 'Campos Incompletos',
-                text: 'Por favor, rellena toda la información requerida.',
+                title: 'Campos incompletos',
+                text: 'Rellena toda la información requerida.',
                 icon: 'warning',
-                confirmButtonColor: '#427A83' // Tu color de acento
+                confirmButtonColor: '#427A83'
               });
               formCrearUsuario.classList.add('was-validated');
               return _context.a(2);
             case 1:
-              _context.n = 2;
-              return handleAjaxSubmit(formCrearUsuario);
-            case 2:
+              formData = new FormData(formCrearUsuario);
+              data = Object.fromEntries(formData.entries());
+              csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+              _context.p = 2;
+              _context.n = 3;
+              return fetch(window.AppConfig.storeUserRoute, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-TOKEN': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(data)
+              });
+            case 3:
+              response = _context.v;
+              _context.n = 4;
+              return response.json();
+            case 4:
+              result = _context.v;
+              if (response.ok) {
+                _context.n = 5;
+                break;
+              }
+              if (response.status === 422) {
+                errorMessages = Object.values(result.errors).flat().join('<br>');
+                Swal.fire({
+                  title: 'Error de validación',
+                  html: errorMessages,
+                  icon: 'error',
+                  confirmButtonColor: '#427A83'
+                });
+              }
+              return _context.a(2);
+            case 5:
+              Swal.fire({
+                title: '¡Éxito!',
+                text: result.message,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+              });
+              newUser = result.user;
+              node = usersTable.row.add([newUser.nombre, newUser.matricula, newUser.email, newUser.rol, "<button class=\"dshb-action-btn btn-edit\" data-bs-toggle=\"offcanvas\" data-bs-target=\"#modal-editar-usuario\">\n                        <span class=\"material-symbols-outlined\">edit</span>\n                    </button>\n                    <button class=\"dshb-action-btn btn-delete\" data-bs-toggle=\"modal\" data-bs-target=\"#modal-eliminar-usuario\">\n                        <span class=\"material-symbols-outlined\">delete</span>\n                    </button>"]).draw(false).node();
+              $(node).attr("data-id", newUser.id);
+              bootstrap.Offcanvas.getInstance(modalCrearUsuario).hide();
+              formCrearUsuario.reset();
+              formCrearUsuario.classList.remove('was-validated');
+              _context.n = 7;
+              break;
+            case 6:
+              _context.p = 6;
+              _t = _context.v;
+              Swal.fire({
+                title: 'Error',
+                text: _t.message,
+                icon: 'error'
+              });
+            case 7:
               return _context.a(2);
           }
-        }, _callee);
+        }, _callee, null, [[2, 6]]);
       }));
       return function (_x) {
         return _ref.apply(this, arguments);
       };
     }());
-
-    // --- B. Limpiar modal al cerrar ---
-    modalCrearUsuario.addEventListener('hidden.bs.offcanvas', function () {
-      formCrearUsuario.reset();
-      formCrearUsuario.classList.remove('was-validated');
-    });
   }
 
-  /**
-   * Función de envío AJAX (Fetch) para crear usuario
-   */
-  function handleAjaxSubmit(_x2) {
-    return _handleAjaxSubmit.apply(this, arguments);
-  } // =================================================================
-  // 🔑 3. LÓGICA DE EDITAR USUARIO (NUEVO)
-  // =================================================================
-  function _handleAjaxSubmit() {
-    _handleAjaxSubmit = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee4(form) {
-      var formData, data, csrfToken, response, result, errorMessages, newUserRow, modal, _t2;
-      return _regenerator().w(function (_context4) {
-        while (1) switch (_context4.p = _context4.n) {
-          case 0:
-            formData = new FormData(form);
-            data = Object.fromEntries(formData.entries());
-            csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            _context4.p = 1;
-            _context4.n = 2;
-            return fetch(window.AppConfig.storeUserRoute, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest'
-              },
-              body: JSON.stringify(data)
-            });
-          case 2:
-            response = _context4.v;
-            _context4.n = 3;
-            return response.json();
-          case 3:
-            result = _context4.v;
-            if (response.ok) {
-              _context4.n = 6;
-              break;
-            }
-            if (!(response.status === 422)) {
-              _context4.n = 4;
-              break;
-            }
-            errorMessages = Object.values(result.errors).flat().join('<br>');
-            Swal.fire({
-              title: 'Error de Validación',
-              html: errorMessages,
-              icon: 'error',
-              confirmButtonColor: '#427A83'
-            });
-            _context4.n = 5;
-            break;
-          case 4:
-            throw new Error(result.message || 'Error del servidor');
-          case 5:
-            return _context4.a(2);
-          case 6:
-            // 4. ÉXITO: Alerta de éxito y actualización de la tabla
-            Swal.fire({
-              title: '¡Éxito!',
-              text: result.message,
-              // "Empleado creado exitosamente."
-              icon: 'success',
-              timer: 1500,
-              showConfirmButton: false
-            });
-
-            // 5. "Pintar en la tabla" (Actualizar DataTable)
-            newUserRow = result.user; // El controlador debe devolver el usuario
-            usersTable.row.add([newUserRow.nombre, newUserRow.matricula, newUserRow.email, newUserRow.rol, // HTML para los botones de acciones
-            "<button class=\"dshb-action-btn btn-edit\"><span class=\"material-symbols-outlined\">edit</span></button>\n                 <button class=\"dshb-action-btn btn-delete\"><span class=\"material-symbols-outlined\">delete</span></button>"]).draw(false); // .draw(false) actualiza la vista sin cambiar la paginación
-
-            // Cerrar el modal (Offcanvas)
-            modal = bootstrap.Offcanvas.getInstance(modalCrearUsuario);
-            modal.hide();
-            _context4.n = 8;
-            break;
-          case 7:
-            _context4.p = 7;
-            _t2 = _context4.v;
-            Swal.fire({
-              title: 'Error de Conexión',
-              text: 'No se pudo conectar con el servidor: ' + _t2.message,
-              icon: 'error',
-              confirmButtonColor: '#427A83'
-            });
-          case 8:
-            return _context4.a(2);
-        }
-      }, _callee4, null, [[1, 7]]);
-    }));
-    return _handleAjaxSubmit.apply(this, arguments);
-  }
+  // ===============================================================
+  // 3. EDITAR USUARIO
+  // ===============================================================
+  // Igual que tu JS actual, solo que sin tocar botones
   var modalEditarUsuario = document.getElementById('modal-editar-usuario');
   var formEditarUsuario = document.getElementById('form-editar-usuario');
-
-  // --- A. Abrir Modal de Edición y Poblar Datos ---
   $('#dshb-users-table tbody').on('click', '.btn-edit', function () {
-    // Guardar la fila actual para actualizarla después
     currentRow = $(this).closest('tr');
-
-    // Obtener datos de la fila de DataTable
     var data = usersTable.row(currentRow).data();
-    var userId = currentRow.data('id'); // Obtener el ID de la fila
-
-    // Poblar el formulario de edición
+    var userId = $(currentRow).attr("data-id");
     $('#edit-user-id').val(userId);
-    $('#edit-nombre').val(data[0]); // Columna Nombre
-    $('#edit-matricula').val(data[1]); // Columna Matrícula
-    $('#edit-email').val(data[2]); // Columna Email
-    $('#edit-rol').val(data[3].toLowerCase()); // Columna Rol (asegura minúsculas)
-    $('#edit-password').val(''); // Limpiar campo de contraseña
+    $('#edit-nombre').val(data[0]);
+    $('#edit-matricula').val(data[1]);
+    $('#edit-email').val(data[2]);
+    $('#edit-rol').val(data[3].toLowerCase());
+    $('#edit-password').val('');
+    new bootstrap.Offcanvas(modalEditarUsuario).show();
   });
-
-  // --- B. Enviar Formulario de Edición (AJAX) ---
   if (formEditarUsuario) {
     formEditarUsuario.addEventListener('submit', /*#__PURE__*/function () {
       var _ref2 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee2(event) {
+        var formData, data, csrfToken, updateUrl, response, result, updated, _t2;
         return _regenerator().w(function (_context2) {
-          while (1) switch (_context2.n) {
+          while (1) switch (_context2.p = _context2.n) {
             case 0:
               event.preventDefault();
-              event.stopPropagation();
               if (formEditarUsuario.checkValidity()) {
                 _context2.n = 1;
                 break;
               }
               Swal.fire({
-                title: 'Campos Incompletos',
-                text: 'Revisa los campos.',
+                title: 'Campos incompletos',
                 icon: 'warning'
               });
               formEditarUsuario.classList.add('was-validated');
               return _context2.a(2);
             case 1:
-              _context2.n = 2;
-              return handleAjaxUpdate(formEditarUsuario);
-            case 2:
+              formData = new FormData(formEditarUsuario);
+              data = Object.fromEntries(formData.entries());
+              csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+              updateUrl = "".concat(window.AppConfig.usersUpdateUrl, "/").concat(data.id);
+              _context2.p = 2;
+              _context2.n = 3;
+              return fetch(updateUrl, {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'X-CSRF-TOKEN': csrfToken,
+                  'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: JSON.stringify(_objectSpread(_objectSpread({}, data), {}, {
+                  _method: 'PATCH'
+                }))
+              });
+            case 3:
+              response = _context2.v;
+              _context2.n = 4;
+              return response.json();
+            case 4:
+              result = _context2.v;
+              if (response.ok) {
+                _context2.n = 5;
+                break;
+              }
+              throw new Error(result.message);
+            case 5:
+              Swal.fire({
+                title: 'Actualizado',
+                text: result.message,
+                icon: 'success',
+                timer: 1500,
+                showConfirmButton: false
+              });
+              updated = result.user;
+              usersTable.row(currentRow).data([updated.nombre, updated.matricula, updated.email, updated.rol, "<button class=\"dshb-action-btn btn-edit\" data-bs-toggle=\"offcanvas\" data-bs-target=\"#modal-editar-usuario\">\n                        <span class=\"material-symbols-outlined\">edit</span>\n                    </button>\n                    <button class=\"dshb-action-btn btn-delete\" data-bs-toggle=\"modal\" data-bs-target=\"#modal-eliminar-usuario\">\n                        <span class=\"material-symbols-outlined\">delete</span>\n                    </button>"]).draw(false);
+              $(usersTable.row(currentRow).node()).attr("data-id", updated.id);
+              bootstrap.Offcanvas.getInstance(modalEditarUsuario).hide();
+              _context2.n = 7;
+              break;
+            case 6:
+              _context2.p = 6;
+              _t2 = _context2.v;
+              Swal.fire({
+                title: 'Error',
+                text: _t2.message,
+                icon: 'error'
+              });
+            case 7:
               return _context2.a(2);
           }
-        }, _callee2);
+        }, _callee2, null, [[2, 6]]);
       }));
-      return function (_x3) {
+      return function (_x2) {
         return _ref2.apply(this, arguments);
       };
     }());
   }
 
-  // --- C. Limpiar Modal de Edición al Cerrar ---
-  modalEditarUsuario.addEventListener('hidden.bs.offcanvas', function () {
-    formEditarUsuario.reset();
-    formEditarUsuario.classList.remove('was-validated');
-  });
-
-  /**
-   * Función de envío AJAX (Fetch) para ACTUALIZAR
-   */
-  function handleAjaxUpdate(_x4) {
-    return _handleAjaxUpdate.apply(this, arguments);
-  } // =================================================================
-  // 🔑 4. LÓGICA DE ELIMINAR USUARIO (NUEVO)
-  // =================================================================
-  function _handleAjaxUpdate() {
-    _handleAjaxUpdate = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee5(form) {
-      var formData, data, csrfToken, userId, updateUrl, response, result, updatedUser, modal, _t3;
-      return _regenerator().w(function (_context5) {
-        while (1) switch (_context5.p = _context5.n) {
-          case 0:
-            formData = new FormData(form);
-            data = Object.fromEntries(formData.entries());
-            csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
-            userId = data.id; // 🛑 Ruta de actualización: /usuarios/{id}
-            updateUrl = "".concat(window.AppConfig.usersUpdateUrl, "/").concat(userId);
-            _context5.p = 1;
-            _context5.n = 2;
-            return fetch(updateUrl, {
-              method: 'POST',
-              // Usamos POST y simulamos PATCH/PUT con _method
-              headers: {
-                'Content-Type': 'application/json',
-                'X-CSRF-TOKEN': csrfToken,
-                'X-Requested-With': 'XMLHttpRequest'
-              },
-              body: JSON.stringify(_objectSpread(_objectSpread({}, data), {}, {
-                _method: 'PATCH' // 👈 Laravel detecta esto como PATCH
-              }))
-            });
-          case 2:
-            response = _context5.v;
-            _context5.n = 3;
-            return response.json();
-          case 3:
-            result = _context5.v;
-            if (response.ok) {
-              _context5.n = 4;
-              break;
-            }
-            throw new Error(result.message || 'Error del servidor');
-          case 4:
-            // ÉXITO: Alerta y actualización de la tabla
-            Swal.fire({
-              title: '¡Éxito!',
-              text: result.message,
-              icon: 'success',
-              timer: 1500,
-              showConfirmButton: false
-            });
-            updatedUser = result.user; // Actualizar la fila en DataTables
-            usersTable.row(currentRow).data([updatedUser.nombre, updatedUser.matricula, updatedUser.email, updatedUser.rol, // Regenerar los botones
-            "<button class=\"dshb-action-btn btn-edit\" data-bs-toggle=\"offcanvas\" data-bs-target=\"#modal-editar-usuario\"><span class=\"material-symbols-outlined\">edit</span></button>\n                 <button class=\"dshb-action-btn btn-delete\" data-bs-toggle=\"modal\" data-bs-target=\"#modal-eliminar-usuario\"><span class=\"material-symbols-outlined\">delete</span></button>"]).draw(false);
-            modal = bootstrap.Offcanvas.getInstance(modalEditarUsuario);
-            modal.hide();
-            _context5.n = 6;
-            break;
-          case 5:
-            _context5.p = 5;
-            _t3 = _context5.v;
-            Swal.fire({
-              title: 'Error',
-              text: _t3.message,
-              icon: 'error'
-            });
-          case 6:
-            return _context5.a(2);
-        }
-      }, _callee5, null, [[1, 5]]);
-    }));
-    return _handleAjaxUpdate.apply(this, arguments);
-  }
+  // ===============================================================
+  // 4. ELIMINAR USUARIO
+  // ===============================================================
   var modalEliminarUsuario = document.getElementById('modal-eliminar-usuario');
   var formEliminarUsuario = document.getElementById('form-eliminar-usuario');
-
-  // --- A. Abrir Modal de Eliminación y Pasar ID ---
   $('#dshb-users-table tbody').on('click', '.btn-delete', function () {
     currentRow = $(this).closest('tr');
-    var userId = currentRow.data('id');
+    var userId = $(currentRow).attr("data-id");
     $('#delete-user-id').val(userId);
   });
-
-  // --- B. Enviar Formulario de Eliminación (AJAX) ---
   if (formEliminarUsuario) {
     formEliminarUsuario.addEventListener('submit', /*#__PURE__*/function () {
       var _ref3 = _asyncToGenerator(/*#__PURE__*/_regenerator().m(function _callee3(event) {
-        var userId, csrfToken, deleteUrl, response, result, modal, _t;
+        var userId, deleteUrl, csrfToken, response, result, _t3;
         return _regenerator().w(function (_context3) {
           while (1) switch (_context3.p = _context3.n) {
             case 0:
               event.preventDefault();
               userId = $('#delete-user-id').val();
-              csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content'); // 🛑 Ruta de eliminación: /usuarios/{id}
               deleteUrl = "".concat(window.AppConfig.usersDeleteUrl, "/").concat(userId);
+              csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
               _context3.p = 1;
               _context3.n = 2;
               return fetch(deleteUrl, {
@@ -8134,9 +8026,8 @@ $(document).ready(function () {
                 _context3.n = 4;
                 break;
               }
-              throw new Error(result.message || 'Error del servidor');
+              throw new Error(result.message);
             case 4:
-              // ÉXITO: Alerta y eliminación de la fila
               Swal.fire({
                 title: 'Eliminado',
                 text: result.message,
@@ -8145,16 +8036,15 @@ $(document).ready(function () {
                 showConfirmButton: false
               });
               usersTable.row(currentRow).remove().draw(false);
-              modal = bootstrap.Modal.getInstance(modalEliminarUsuario);
-              modal.hide();
+              bootstrap.Modal.getInstance(modalEliminarUsuario).hide();
               _context3.n = 6;
               break;
             case 5:
               _context3.p = 5;
-              _t = _context3.v;
+              _t3 = _context3.v;
               Swal.fire({
                 title: 'Error',
-                text: _t.message,
+                text: _t3.message,
                 icon: 'error'
               });
             case 6:
@@ -8162,7 +8052,7 @@ $(document).ready(function () {
           }
         }, _callee3, null, [[1, 5]]);
       }));
-      return function (_x5) {
+      return function (_x3) {
         return _ref3.apply(this, arguments);
       };
     }());
@@ -8668,7 +8558,7 @@ $(document).ready(function () {
     if (!$.fn.dataTable.isDataTable('#dshb-reports-table')) {
       var reportsTable = $('#dshb-reports-table').DataTable({
         // 🔑 CORRECCIÓN 1: Definir el DOM para incluir Botones (B) y Filtro (f)
-        "dom": '<"row mb-3"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6 d-flex justify-content-end"f>>' + '<"row"<"col-sm-12"tr>>' + '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+        "dom": '<"row mb-3"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6 d-flex justify-content-end"f>>' + '<"row"<"col-sm-12"tr>>' + '<"row mt-3"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6 d-flex justify-content-end"p>>',
         // 🔑 CORRECCIÓN 2: Tus botones están bien definidos
         "buttons": [{
           extend: 'excelHtml5',

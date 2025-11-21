@@ -14,7 +14,6 @@ class AsistenciaController extends Controller
 {
     /**
      * Lógica de Registro (Endpoint POST).
-     * ⚠️ Cambiado a private/protected, ya que el Listener lo llamará internamente.
      */
     protected function registrarAsistencia(Request $request)
     {

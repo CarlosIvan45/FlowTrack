@@ -76,7 +76,7 @@ class TwoFactorAuthController extends Controller
             Auth::login($user);
             session()->forget('2fa:user:id');
 
-            // 🔑 Aquí se dispara el evento de asistencia
+            // Aquí se dispara el evento de asistencia
             event(new \App\Events\UserLoggedIn($user, $request));
 
             return redirect()->route('dashboard');

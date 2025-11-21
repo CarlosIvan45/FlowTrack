@@ -9,7 +9,7 @@ $(document).ready(function () {
                 // 🔑 CORRECCIÓN 1: Definir el DOM para incluir Botones (B) y Filtro (f)
                 "dom": '<"row mb-3"<"col-sm-12 col-md-6"B><"col-sm-12 col-md-6 d-flex justify-content-end"f>>' +
                        '<"row"<"col-sm-12"tr>>' +
-                       '<"row"<"col-sm-12 col-md-5"i><"col-sm-12 col-md-7"p>>',
+                       '<"row mt-3"<"col-sm-12 col-md-6"i><"col-sm-12 col-md-6 d-flex justify-content-end"p>>',
                 
                 // 🔑 CORRECCIÓN 2: Tus botones están bien definidos
                 "buttons": [

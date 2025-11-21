@@ -19,7 +19,7 @@ class UserLoggedIn
     public readonly AtUser $user; 
     public readonly Request $request;
 
-    public function __construct(AtUser $user, Request $request) // ✅ Corregido
+    public function __construct(AtUser $user, Request $request)
     {
         $this->user = $user;
         $this->request = $request;

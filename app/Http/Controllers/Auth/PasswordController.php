@@ -63,7 +63,7 @@ class PasswordController extends Controller
         // 2. Ejecutar la lógica de restablecimiento usando el Password Broker
         $credentials = $request->only('email', 'password', 'password_confirmation', 'token');
         
-        // 🔑 SOLUCIÓN CLAVE: LLAMAR AL MÉTODO INTERNO DE RESETEO DEL BROKER
+        
         // El método broker()->reset() contiene la lógica que necesitamos sin depender de traits.
         $response = Password::broker('users')->reset(
             $credentials, 
@@ -90,7 +90,7 @@ class PasswordController extends Controller
             ], 200);
         }
         
-        // Error: Token inválido, correo no coincide, etc.
+        
         return response()->json([
             'success' => false,
             'message' => trans($response),
@@ -101,10 +101,7 @@ class PasswordController extends Controller
     // MÉTODOS AUXILIARES
     // =================================================================
     
-    /**
-     * Obtiene las credenciales necesarias para el proceso de reseteo.
-     * Aunque no se llama directamente, es útil para la claridad.
-     */
+    
     protected function credentials(Request $request)
     {
         return $request->only(

@@ -15,7 +15,7 @@ class QrLocationController extends Controller
     public function index()
     {
         $locations = QrLocation::all();
-        return view('qrcodes', compact('locations')); // 👈 Nueva vista: qrcodes.blade.php
+        return view('qrcodes', compact('locations')); 
     }
 
     /**
@@ -42,7 +42,7 @@ class QrLocationController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Ubicación QR creada exitosamente.',
-            'location' => $location // 👈 Devuelve la ubicación para pintarla en la tabla
+            'location' => $location 
         ], 201);
     }
 
