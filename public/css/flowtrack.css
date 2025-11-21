@@ -67,6 +67,21 @@ body {
 }
 
 
+/* Apunta a cualquier input cuando el navegador lo autocompleta */
+input:-webkit-autofill,
+input:-webkit-autofill:hover, 
+input:-webkit-autofill:focus, 
+input:-webkit-autofill:active {
+    /* Usamos una sombra interior muy grande del mismo color que tu input (#3f516a) */
+    -webkit-box-shadow: 0 0 0 30px #3f516a inset !important;
+    
+    /* Forzamos el color del texto a blanco/claro */
+    -webkit-text-fill-color: #ecf0f1 !important;
+    
+    /* Mantenemos la transición para que no parpadee */
+    transition: background-color 5000s ease-in-out 0s;
+}
+
 .input-group .mail-icon {
     font-size: 18px;
     color: #95a5a6;
